@@ -66,13 +66,60 @@ public class ProductDAO extends BaseDAO implements CrudDAO<Product> {
         return list;
     }
 
+    /**
+     * Adds a new product. Its code is generated here from the category's prefix
+     * (for example BEV-004) and also stored in the Product object.
+     */
     @Override
     public void insert(Product p) throws SQLException {
         String sql = "INSERT INTO products (product_code, product_name, category_id, supplier_id, "
                 + "price, stock_quantity, min_stock_level) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            fill(ps, p);
-            ps.executeUpdate();
+        try (Connection c = connect()) {
+            c.setAutoCommit(false);
+            try {
+                // FOR UPDATE locks the category row, so two new products never get the same number
+                p.setCode(nextCode(c, p.getCategoryId(), true));
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    fill(ps, p);
+                    ps.executeUpdate();
+                }
+                c.commit();
+            } catch (SQLException | RuntimeException ex) {
+                c.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    /** The code the next new product of this category will get, e.g. BEV-004 (used as a preview). */
+    public String nextCode(int categoryId) throws SQLException {
+        try (Connection c = connect()) {
+            return nextCode(c, categoryId, false);
+        }
+    }
+
+    private String nextCode(Connection c, int categoryId, boolean lock) throws SQLException {
+        String prefix;
+        String findPrefix = "SELECT category_code FROM categories WHERE category_id = ?" + (lock ? " FOR UPDATE" : "");
+        try (PreparedStatement ps = c.prepareStatement(findPrefix)) {
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("That category no longer exists.");
+                }
+                prefix = rs.getString(1);
+            }
+        }
+        // the highest number already used with this prefix, plus one
+        String findNext = "SELECT COALESCE(MAX(CAST(SUBSTRING(product_code, ?) AS UNSIGNED)), 0) + 1 "
+                + "FROM products WHERE product_code REGEXP ?";
+        try (PreparedStatement ps = c.prepareStatement(findNext)) {
+            ps.setInt(1, prefix.length() + 2);
+            ps.setString(2, "^" + prefix + "-[0-9]+$");
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return String.format("%s-%03d", prefix, rs.getInt(1));
+            }
         }
     }
 

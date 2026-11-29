@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SpinnerNumberModel;
@@ -70,6 +71,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         addButton.addActionListener(e -> addToCart());
         removeButton.addActionListener(e -> removeSelected());
         clearButton.addActionListener(e -> clearCart());
+        findCustomerButton.addActionListener(e -> findCustomer());
         completeButton.addActionListener(e -> completeSale());
         productTable.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -104,21 +106,91 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         loadProducts();
     }
 
+    /** The customer box holds only "Walk-in customer" and the customer picked with Find... (shops may have thousands). */
     private void loadCustomers() {
-        Object selected = customerCombo.getSelectedItem();
-        try {
-            customerCombo.removeAllItems();
+        if (customerCombo.getItemCount() == 0) {
             Customer walkIn = new Customer();                 // id 0 = walk-in (no customer saved)
             walkIn.setName("Walk-in customer");
             customerCombo.addItem(walkIn);
-            for (Customer c : customerDAO.search("")) {
-                customerCombo.addItem(c);
-                if (selected instanceof Customer && ((Customer) selected).getId() == c.getId()) {
-                    customerCombo.setSelectedItem(c);
+        }
+    }
+
+    /** Search window for customers: type part of a name, phone, email or address, then pick one. */
+    private void findCustomer() {
+        javax.swing.JTextField box = new javax.swing.JTextField();
+        DefaultTableModel model = Theme.readOnlyModel("Name", "Phone", "Address");
+        JTable table = new JTable(model);
+        Theme.styleTable(table);
+        table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setPreferredSize(new java.awt.Dimension(460, 220));
+        javax.swing.JLabel note = new javax.swing.JLabel(" ");
+        note.setForeground(new Color(120, 130, 145));
+        List<Customer> found = new ArrayList<>();
+        Runnable run = () -> {
+            try {
+                List<Customer> all = customerDAO.search(box.getText());
+                found.clear();
+                model.setRowCount(0);
+                for (Customer c : all) {
+                    if (found.size() == 50) {
+                        break;
+                    }
+                    found.add(c);
+                    model.addRow(new Object[] { c.getName(), c.getPhone() == null ? "" : c.getPhone(),
+                        c.getAddress() == null ? "" : c.getAddress() });
+                }
+                note.setText(all.isEmpty() ? "No customer found."
+                        : all.size() > 50 ? "Showing the first 50 of " + all.size() + " - type more to narrow down."
+                        : all.size() + " customer(s) found.");
+                if (!found.isEmpty()) {
+                    table.setRowSelectionInterval(0, 0);
+                }
+            } catch (SQLException ex) {
+                note.setText("Database problem: " + ex.getMessage());
+            }
+        };
+        box.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { run.run(); }
+            public void removeUpdate(DocumentEvent e) { run.run(); }
+            public void changedUpdate(DocumentEvent e) { run.run(); }
+        });
+        box.addActionListener(e -> table.requestFocusInWindow());
+        JPanel body = new JPanel(new java.awt.BorderLayout(0, 6));
+        body.add(box, java.awt.BorderLayout.NORTH);
+        body.add(scroll, java.awt.BorderLayout.CENTER);
+        body.add(note, java.awt.BorderLayout.SOUTH);
+        run.run();
+        Object[] options = { "Select", "Walk-in customer", "Cancel" };
+        javax.swing.JOptionPane pane = new javax.swing.JOptionPane(body, JOptionPane.PLAIN_MESSAGE,
+                JOptionPane.DEFAULT_OPTION, null, options, options[0]);
+        javax.swing.JDialog dialog = pane.createDialog(this, "Find customer");
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && table.getSelectedRow() >= 0) {
+                    pane.setValue(options[0]);
+                    dialog.dispose();
                 }
             }
-        } catch (SQLException ex) {
-            showError(ex);
+        });
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                box.requestFocusInWindow();
+            }
+        });
+        dialog.setVisible(true);
+        Object choice = pane.getValue();
+        if (options[1].equals(choice)) {
+            customerCombo.setSelectedIndex(0);
+        } else if (options[0].equals(choice) && table.getSelectedRow() >= 0) {
+            Customer c = found.get(table.getSelectedRow());
+            while (customerCombo.getItemCount() > 1) {
+                customerCombo.removeItemAt(1);
+            }
+            customerCombo.addItem(c);
+            customerCombo.setSelectedItem(c);
         }
     }
 
@@ -220,6 +292,9 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
                     "Sale completed", JOptionPane.INFORMATION_MESSAGE);
             clearCart();
             customerCombo.setSelectedIndex(0);
+            while (customerCombo.getItemCount() > 1) {
+                customerCombo.removeItemAt(1);
+            }
             loadProducts();                      // stock has changed
         } catch (InsufficientStockException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage() + "\nNothing was saved. Adjust the cart and try again.",
@@ -252,6 +327,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         clearButton = new javax.swing.JButton();
         customerLabel = new javax.swing.JLabel();
         customerCombo = new javax.swing.JComboBox<>();
+        findCustomerButton = new javax.swing.JButton();
         totalCaption = new javax.swing.JLabel();
         totalValue = new javax.swing.JLabel();
         completeButton = new javax.swing.JButton();
@@ -323,7 +399,11 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
         cartCard.add(customerLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 404, 300, 20));
         customerCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
-        cartCard.add(customerCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 426, 312, 32));
+        cartCard.add(customerCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 426, 226, 32));
+        findCustomerButton.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
+        findCustomerButton.setText("Find...");
+
+        cartCard.add(findCustomerButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 426, 78, 32));
         totalCaption.setForeground(new java.awt.Color(120, 130, 145));
         totalCaption.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         totalCaption.setText("Total");
@@ -354,6 +434,7 @@ public class SalesPanel extends javax.swing.JPanel implements Refreshable {
     private javax.swing.JButton clearButton;
     private javax.swing.JButton completeButton;
     private javax.swing.JComboBox<inventorysystem.model.Customer> customerCombo;
+    private javax.swing.JButton findCustomerButton;
     private javax.swing.JLabel customerLabel;
     private javax.swing.JScrollPane productScroll;
     private javax.swing.JTable productTable;

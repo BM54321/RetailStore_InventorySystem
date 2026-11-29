@@ -12,15 +12,16 @@ public class CategoryDAO extends BaseDAO implements CrudDAO<Category> {
 
     @Override
     public List<Category> search(String keyword) throws SQLException {
-        String sql = "SELECT category_id, category_name, description FROM categories "
-                + "WHERE category_name LIKE ? OR description LIKE ? ORDER BY category_name";
+        String sql = "SELECT category_id, category_code, category_name, description FROM categories "
+                + "WHERE category_name LIKE ? OR category_code LIKE ? OR description LIKE ? ORDER BY category_name";
         List<Category> list = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, like(keyword));
             ps.setString(2, like(keyword));
+            ps.setString(3, like(keyword));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    list.add(new Category(rs.getInt(1), rs.getString(2), rs.getString(3)));
+                    list.add(new Category(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4)));
                 }
             }
         }
@@ -29,21 +30,23 @@ public class CategoryDAO extends BaseDAO implements CrudDAO<Category> {
 
     @Override
     public void insert(Category cat) throws SQLException {
-        String sql = "INSERT INTO categories (category_name, description) VALUES (?, ?)";
+        String sql = "INSERT INTO categories (category_name, category_code, description) VALUES (?, ?, ?)";
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, cat.getName().trim());
-            setNullable(ps, 2, cat.getDescription());
+            ps.setString(2, cat.getCode().trim().toUpperCase());
+            setNullable(ps, 3, cat.getDescription());
             ps.executeUpdate();
         }
     }
 
     @Override
     public void update(Category cat) throws SQLException {
-        String sql = "UPDATE categories SET category_name = ?, description = ? WHERE category_id = ?";
+        String sql = "UPDATE categories SET category_name = ?, category_code = ?, description = ? WHERE category_id = ?";
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, cat.getName().trim());
-            setNullable(ps, 2, cat.getDescription());
-            ps.setInt(3, cat.getId());
+            ps.setString(2, cat.getCode().trim().toUpperCase());
+            setNullable(ps, 3, cat.getDescription());
+            ps.setInt(4, cat.getId());
             ps.executeUpdate();
         }
     }

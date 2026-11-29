@@ -45,6 +45,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
         statusLabel.setText(" ");
         loadCombos();
         load();
+        showCodePreview();
     }
 
     private void loadCombos() {
@@ -112,7 +113,6 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
 
     private void clearForm() {
         productTable.clearSelection();
-        codeField.setText("");
         nameField.setText("");
         priceField.setText("");
         stockField.setText("");
@@ -124,19 +124,36 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
             supplierCombo.setSelectedIndex(0);
         }
         setEditing(false);
-        codeField.requestFocusInWindow();
+        showCodePreview();
+        nameField.requestFocusInWindow();
+    }
+
+    /** The code is automatic: for a new product, show the code it will get from the chosen category. */
+    private void showCodePreview() {
+        if (productTable.getSelectedRow() >= 0) {
+            return;                       // an existing product keeps its code
+        }
+        Category cat = (Category) categoryCombo.getSelectedItem();
+        if (cat == null) {
+            codeField.setText("");
+            return;
+        }
+        try {
+            codeField.setText(productDAO.nextCode(cat.getId()));
+        } catch (SQLException ex) {
+            codeField.setText("");
+        }
     }
 
     /** Reads and checks the form. Returns null (after showing a message) if something is wrong. */
     private Product readForm() {
-        String code = codeField.getText().trim();
         String name = nameField.getText().trim();
-        if (code.isEmpty() || name.isEmpty()) {
-            warn("Product code and product name are required.");
+        if (name.isEmpty()) {
+            warn("Product name is required.");
             return null;
         }
-        if (code.length() > 30 || name.length() > 100) {
-            warn("Product code can be 30 characters at most, and the name 100.");
+        if (name.length() > 100) {
+            warn("The product name can be 100 characters at most.");
             return null;
         }
         Category cat = (Category) categoryCombo.getSelectedItem();
@@ -162,7 +179,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
             return null;
         }
         Product p = new Product();
-        p.setCode(code);
+        p.setCode(codeField.getText().trim());   // an existing product keeps its code; a new one gets it on insert
         p.setName(name);
         p.setCategoryId(cat.getId());
         p.setSupplierId(sup.getId());
@@ -195,7 +212,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
             productDAO.insert(p);
             load();
             clearForm();
-            info("Product added.");
+            info("Product added with code " + p.getCode() + ".");
         } catch (SQLException ex) {
             warn(DbMessages.friendly(ex, "That product code already exists.", ""));
         }
@@ -261,6 +278,9 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
         updateButton.addActionListener(e -> update());
         deleteButton.addActionListener(e -> delete());
         clearButton.addActionListener(e -> clearForm());
+        categoryCombo.addActionListener(e -> showCodePreview());
+        codeField.setEditable(false);
+        codeField.setBackground(new java.awt.Color(240, 242, 245));
         setEditing(false);
     }
 
@@ -349,7 +369,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
         formCard.add(formHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 290, 24));
         codeFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         codeFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
-        codeFieldLabel.setText("Product code");
+        codeFieldLabel.setText("Product code (automatic)");
 
         formCard.add(codeFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 290, 18));
         codeField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N

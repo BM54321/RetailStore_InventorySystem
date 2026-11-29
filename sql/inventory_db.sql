@@ -14,8 +14,10 @@ USE inventory_db;
 CREATE TABLE categories (
     category_id   INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(60)  NOT NULL,
+    category_code VARCHAR(5)   NOT NULL,          -- prefix of product codes, e.g. BEV -> BEV-001
     description   VARCHAR(200) NULL,
-    CONSTRAINT uq_category_name UNIQUE (category_name)
+    CONSTRAINT uq_category_name UNIQUE (category_name),
+    CONSTRAINT uq_category_code UNIQUE (category_code)
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
@@ -110,12 +112,12 @@ GROUP BY s.sale_id, s.sale_date, s.customer_id;
 -- ============================================================
 --  SAMPLE DATA
 -- ============================================================
-INSERT INTO categories (category_name, description) VALUES
- ('Beverages',        'Soft drinks, juices, water, coffee'),
- ('Snacks',           'Chips, biscuits, candies'),
- ('Canned Goods',     'Canned meat, fish, vegetables'),
- ('Personal Care',    'Soap, shampoo, toothpaste'),
- ('Household',        'Cleaning supplies and home essentials');
+INSERT INTO categories (category_name, category_code, description) VALUES
+ ('Beverages',        'BEV', 'Soft drinks, juices, water, coffee'),
+ ('Snacks',           'SNK', 'Chips, biscuits, candies'),
+ ('Canned Goods',     'CAN', 'Canned meat, fish, vegetables'),
+ ('Personal Care',    'PRC', 'Soap, shampoo, toothpaste'),
+ ('Household',        'HSE', 'Cleaning supplies and home essentials');
 
 INSERT INTO suppliers (company_name, name, phone, email, address) VALUES
  ('Metro Wholesale Trading', 'Maria Santos',  '0917-100-2001', 'maria@metrowholesale.example', 'Quezon City'),

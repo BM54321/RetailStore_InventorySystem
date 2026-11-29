@@ -19,13 +19,13 @@ import javax.swing.table.DefaultTableModel;
 public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
 
     private final CategoryDAO categoryDAO = new CategoryDAO();
-    private final DefaultTableModel categoryModel = Theme.readOnlyModel("Category", "Description");
+    private final DefaultTableModel categoryModel = Theme.readOnlyModel("Code", "Category", "Description");
     private List<Category> shown = new ArrayList<>();
 
     public CategoriesPanel() {
         initComponents();
         styleScreen();
-        Theme.columnWidths(categoryTable, 150, 330);
+        Theme.columnWidths(categoryTable, 60, 150, 270);
     }
 
     @Override
@@ -39,7 +39,7 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
             shown = categoryDAO.search(searchField.getText());
             categoryModel.setRowCount(0);
             for (Category c : shown) {
-                categoryModel.addRow(new Object[] { c.getName(), c.getDescription() == null ? "" : c.getDescription() });
+                categoryModel.addRow(new Object[] { c.getCode(), c.getName(), c.getDescription() == null ? "" : c.getDescription() });
             }
             statusLabel.setText(" ");
         } catch (SQLException ex) {
@@ -54,6 +54,7 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
             return;
         }
         Category c = shown.get(categoryTable.convertRowIndexToModel(row));
+        codeField.setText(c.getCode());
         nameField.setText(c.getName());
         descriptionField.setText(c.getDescription() == null ? "" : c.getDescription());
         setEditing(true);
@@ -61,24 +62,31 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
 
     private void clearForm() {
         categoryTable.clearSelection();
+        codeField.setText("");
         nameField.setText("");
         descriptionField.setText("");
         setEditing(false);
-        nameField.requestFocusInWindow();
+        codeField.requestFocusInWindow();
     }
 
     private Category readForm() {
+        String code = codeField.getText().trim().toUpperCase();
         String name = nameField.getText().trim();
         String description = descriptionField.getText().trim();
         if (name.isEmpty()) {
             warn("Category name is required.");
             return null;
         }
+        if (!code.matches("[A-Z]{2,5}")) {
+            warn("The code prefix must be 2 to 5 letters, for example BEV. "
+                    + "Product codes of this category will look like BEV-001.");
+            return null;
+        }
         if (name.length() > 60 || description.length() > 200) {
             warn("The name can be 60 characters at most, and the description 200.");
             return null;
         }
-        return new Category(0, name, description);
+        return new Category(0, code, name, description);
     }
 
     private void add() {
@@ -92,7 +100,7 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
             clearForm();
             info("Category added.");
         } catch (SQLException ex) {
-            warn(DbMessages.friendly(ex, "That category already exists.", ""));
+            warn(DbMessages.friendly(ex, "A category with that name or code prefix already exists.", ""));
         }
     }
 
@@ -109,7 +117,7 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
             clearForm();
             info("Category updated.");
         } catch (SQLException ex) {
-            warn(DbMessages.friendly(ex, "That category already exists.", ""));
+            warn(DbMessages.friendly(ex, "A category with that name or code prefix already exists.", ""));
         }
     }
 
@@ -191,6 +199,8 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
         statusLabel = new javax.swing.JLabel();
         formCard = new inventorysystem.SmoothEdges();
         formHeading = new javax.swing.JLabel();
+        codeFieldLabel = new javax.swing.JLabel();
+        codeField = new javax.swing.JTextField();
         nameFieldLabel = new javax.swing.JLabel();
         nameField = new javax.swing.JTextField();
         descriptionFieldLabel = new javax.swing.JLabel();
@@ -204,70 +214,79 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
 
         listCard.setBackground(new java.awt.Color(255, 255, 255));
         listCard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
         listHeading.setForeground(new java.awt.Color(23, 43, 77));
         listHeading.setFont(new java.awt.Font("Arial", 1, 16)); // NOI18N
         listHeading.setText("Categories");
+
         listCard.add(listHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 400, 24));
-
         searchField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 528, 32));
 
+        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 528, 32));
         categoryTable.setModel(categoryModel);
+
         categoryScroll.setViewportView(categoryTable);
 
         listCard.add(categoryScroll, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 88, 528, 478));
-
         statusLabel.setForeground(new java.awt.Color(220, 53, 69));
         statusLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         statusLabel.setText(" ");
+
         listCard.add(statusLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 572, 528, 20));
 
-        add(listCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 600));
+        this.add(listCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 600));
 
         formCard.setBackground(new java.awt.Color(255, 255, 255));
         formCard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
         formHeading.setForeground(new java.awt.Color(23, 43, 77));
         formHeading.setFont(new java.awt.Font("Arial", 1, 16)); // NOI18N
         formHeading.setText("Category Details");
-        formCard.add(formHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 290, 24));
 
+        formCard.add(formHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 290, 24));
+        codeFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
+        codeFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
+        codeFieldLabel.setText("Code prefix (2-5 letters, e.g. BEV)");
+
+        formCard.add(codeFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 290, 18));
+        codeField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+
+        formCard.add(codeField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 66, 292, 30));
         nameFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         nameFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         nameFieldLabel.setText("Category name");
-        formCard.add(nameFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 290, 18));
 
+        formCard.add(nameFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 108, 290, 18));
         nameField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-        formCard.add(nameField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 66, 292, 30));
 
+        formCard.add(nameField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 128, 292, 30));
         descriptionFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         descriptionFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         descriptionFieldLabel.setText("Description (optional)");
-        formCard.add(descriptionFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 108, 290, 18));
 
+        formCard.add(descriptionFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 170, 290, 18));
         descriptionField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-        formCard.add(descriptionField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 128, 292, 30));
 
+        formCard.add(descriptionField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 190, 292, 30));
         addButton.setBackground(new java.awt.Color(13, 148, 136));
         addButton.setForeground(new java.awt.Color(255, 255, 255));
         addButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         addButton.setText("Add Category");
-        formCard.add(addButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 180, 142, 36));
 
+        formCard.add(addButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 242, 142, 36));
         updateButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         updateButton.setText("Update");
-        formCard.add(updateButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 180, 142, 36));
 
+        formCard.add(updateButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 242, 142, 36));
         deleteButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         deleteButton.setText("Delete");
-        formCard.add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 224, 142, 36));
 
+        formCard.add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 286, 142, 36));
         clearButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         clearButton.setText("Clear / New");
-        formCard.add(clearButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 224, 142, 36));
 
-        add(formCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(576, 0, 324, 600));
+        formCard.add(clearButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 286, 142, 36));
+
+        this.add(formCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(576, 0, 324, 600));
+
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -275,6 +294,8 @@ public class CategoriesPanel extends javax.swing.JPanel implements Refreshable {
     private javax.swing.JScrollPane categoryScroll;
     private javax.swing.JTable categoryTable;
     private javax.swing.JButton clearButton;
+    private javax.swing.JTextField codeField;
+    private javax.swing.JLabel codeFieldLabel;
     private javax.swing.JButton deleteButton;
     private javax.swing.JTextField descriptionField;
     private javax.swing.JLabel descriptionFieldLabel;
