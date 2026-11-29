@@ -339,111 +339,112 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
 
         listCard.setBackground(new java.awt.Color(255, 255, 255));
         listCard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
         listHeading.setForeground(new java.awt.Color(23, 43, 77));
         listHeading.setFont(new java.awt.Font("Arial", 1, 16)); // NOI18N
         listHeading.setText("Products");
-
         listCard.add(listHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 400, 24));
+
         searchField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-
         listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 528, 32));
-        productTable.setModel(productModel);
 
+        productScroll.setForeground(new java.awt.Color(255, 255, 255));
+
+        productTable.setModel(productModel);
         productScroll.setViewportView(productTable);
 
         listCard.add(productScroll, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 88, 528, 478));
+
         statusLabel.setForeground(new java.awt.Color(220, 53, 69));
         statusLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         statusLabel.setText(" ");
-
         listCard.add(statusLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 572, 528, 20));
 
-        this.add(listCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 600));
+        add(listCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 600));
 
         formCard.setBackground(new java.awt.Color(255, 255, 255));
         formCard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
         formHeading.setForeground(new java.awt.Color(23, 43, 77));
         formHeading.setFont(new java.awt.Font("Arial", 1, 16)); // NOI18N
         formHeading.setText("Product Details");
-
         formCard.add(formHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 290, 24));
+
         codeFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         codeFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         codeFieldLabel.setText("Product code (automatic)");
-
         formCard.add(codeFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 290, 18));
-        codeField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        codeField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(codeField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 66, 292, 30));
+
         nameFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         nameFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         nameFieldLabel.setText("Product name");
-
         formCard.add(nameFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 108, 290, 18));
-        nameField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        nameField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(nameField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 128, 292, 30));
+
         categoryComboLabel.setForeground(new java.awt.Color(120, 130, 145));
         categoryComboLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         categoryComboLabel.setText("Category");
-
         formCard.add(categoryComboLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 170, 290, 18));
-        categoryCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        categoryCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(categoryCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 190, 292, 30));
+
         supplierComboLabel.setForeground(new java.awt.Color(120, 130, 145));
         supplierComboLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         supplierComboLabel.setText("Supplier");
-
         formCard.add(supplierComboLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 232, 290, 18));
-        supplierCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        supplierCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(supplierCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 252, 292, 30));
+
         priceFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         priceFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         priceFieldLabel.setText("Price (₱)");
-
         formCard.add(priceFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 294, 290, 18));
-        priceField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        priceField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(priceField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 314, 292, 30));
+
         stockFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         stockFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         stockFieldLabel.setText("Stock quantity");
-
         formCard.add(stockFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 356, 290, 18));
-        stockField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        stockField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(stockField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 376, 292, 30));
+
         minStockFieldLabel.setForeground(new java.awt.Color(120, 130, 145));
         minStockFieldLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
         minStockFieldLabel.setText("Minimum stock level");
-
         formCard.add(minStockFieldLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 418, 290, 18));
-        minStockField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
+        minStockField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         formCard.add(minStockField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 438, 292, 30));
+
         addButton.setBackground(new java.awt.Color(13, 148, 136));
         addButton.setForeground(new java.awt.Color(255, 255, 255));
         addButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         addButton.setText("Add Product");
-
         formCard.add(addButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 490, 142, 36));
+
         updateButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         updateButton.setText("Update");
-
         formCard.add(updateButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 490, 142, 36));
+
         deleteButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         deleteButton.setText("Delete");
-
         formCard.add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 534, 142, 36));
+
         clearButton.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         clearButton.setText("Clear / New");
-
         formCard.add(clearButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(166, 534, 142, 36));
 
-        this.add(formCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(576, 0, 324, 600));
-
+        add(formCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(576, 0, 324, 600));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
