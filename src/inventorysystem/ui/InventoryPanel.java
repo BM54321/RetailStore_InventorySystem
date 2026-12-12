@@ -1,6 +1,8 @@
 package inventorysystem.ui;
 
+import inventorysystem.dao.CategoryDAO;
 import inventorysystem.dao.ProductDAO;
+import inventorysystem.model.Category;
 import inventorysystem.model.Product;
 import java.awt.Color;
 import java.awt.Component;
@@ -34,6 +36,7 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
             Theme.readOnlyModel("Code", "Product", "Category", "Stock", "Min", "Status");
     private List<Product> shown = new ArrayList<>();
     private boolean loading;
+    private boolean loadingFilter;
 
     public InventoryPanel() {
         initComponents();
@@ -65,7 +68,34 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
     @Override
     public void refresh() {
         statusLabel.setText(" ");
+        loadCategoryFilter();
         load();
+    }
+
+    /** Fills the "All categories" box above the table: All categories + every category. */
+    private void loadCategoryFilter() {
+        loadingFilter = true;
+        try {
+            Category chosen = (Category) categoryFilter.getSelectedItem();
+            categoryFilter.removeAllItems();
+            categoryFilter.addItem(new Category(0, "", "All categories", ""));
+            for (Category c : new CategoryDAO().search("")) {
+                categoryFilter.addItem(c);
+                if (chosen != null && chosen.getId() == c.getId()) {
+                    categoryFilter.setSelectedItem(c);
+                }
+            }
+        } catch (SQLException ex) {
+            statusLabel.setText("Database problem: " + ex.getMessage());
+        } finally {
+            loadingFilter = false;
+        }
+    }
+
+    /** The category picked in the filter box, or 0 for all categories. */
+    private int filterCategoryId() {
+        Category c = (Category) categoryFilter.getSelectedItem();
+        return c == null ? 0 : c.getId();
     }
 
     private void styleScreen() {
@@ -90,6 +120,11 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
             @Override public void changedUpdate(DocumentEvent e) { load(); }
         });
         filterCombo.addActionListener(e -> load());
+        categoryFilter.addActionListener(e -> {
+            if (!loadingFilter) {
+                load();
+            }
+        });
         restockButton.addActionListener(e -> changeStock(1));
         quantityField.addActionListener(e -> changeStock(1));
         removeButton.addActionListener(e -> changeStock(-1));
@@ -109,7 +144,11 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
             String filter = (String) filterCombo.getSelectedItem();
             shown = new ArrayList<>();
             inventoryModel.setRowCount(0);
+            int categoryId = filterCategoryId();
             for (Product p : productDAO.search(searchField.getText())) {
+                if (categoryId != 0 && p.getCategoryId() != categoryId) {
+                    continue;
+                }
                 if (LOW.equals(filter) && !p.isLowStock()) {
                     continue;
                 }
@@ -205,6 +244,7 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
         listCard = new inventorysystem.SmoothEdges();
         listHeading = new javax.swing.JLabel();
         searchField = new javax.swing.JTextField();
+        categoryFilter = new javax.swing.JComboBox<>();
         filterCombo = new javax.swing.JComboBox<>();
         inventoryScroll = new javax.swing.JScrollPane();
         inventoryTable = new javax.swing.JTable();
@@ -233,10 +273,13 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
         listCard.add(listHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 400, 24));
         searchField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
-        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 330, 32));
+        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 150, 32));
+        categoryFilter.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+
+        listCard.add(categoryFilter, new org.netbeans.lib.awtextra.AbsoluteConstraints(174, 46, 170, 32));
         filterCombo.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
 
-        listCard.add(filterCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(356, 46, 188, 32));
+        listCard.add(filterCombo, new org.netbeans.lib.awtextra.AbsoluteConstraints(352, 46, 192, 32));
         inventoryTable.setModel(inventoryModel);
 
         inventoryScroll.setViewportView(inventoryTable);
@@ -311,6 +354,7 @@ public class InventoryPanel extends javax.swing.JPanel implements Refreshable {
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<inventorysystem.model.Category> categoryFilter;
     private javax.swing.JComboBox<String> filterCombo;
     private javax.swing.JPanel formCard;
     private javax.swing.JLabel formHeading;

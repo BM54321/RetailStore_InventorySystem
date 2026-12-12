@@ -32,6 +32,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
     private final DefaultTableModel productModel =
             Theme.readOnlyModel("Code", "Product", "Category", "Price", "Stock");
     private List<Product> shown = new ArrayList<>();
+    private boolean loadingFilter;
 
     public ProductsPanel() {
         initComponents();
@@ -44,8 +45,35 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
     public void refresh() {
         statusLabel.setText(" ");
         loadCombos();
+        loadCategoryFilter();
         load();
         showCodePreview();
+    }
+
+    /** Fills the "All categories" box above the table: All categories + every category. */
+    private void loadCategoryFilter() {
+        loadingFilter = true;
+        try {
+            Category chosen = (Category) categoryFilter.getSelectedItem();
+            categoryFilter.removeAllItems();
+            categoryFilter.addItem(new Category(0, "", "All categories", ""));
+            for (Category c : new CategoryDAO().search("")) {
+                categoryFilter.addItem(c);
+                if (chosen != null && chosen.getId() == c.getId()) {
+                    categoryFilter.setSelectedItem(c);
+                }
+            }
+        } catch (SQLException ex) {
+            statusLabel.setText("Database problem: " + ex.getMessage());
+        } finally {
+            loadingFilter = false;
+        }
+    }
+
+    /** The category picked in the filter box, or 0 for all categories. */
+    private int filterCategoryId() {
+        Category c = (Category) categoryFilter.getSelectedItem();
+        return c == null ? 0 : c.getId();
     }
 
     private void loadCombos() {
@@ -73,7 +101,11 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
 
     private void load() {
         try {
-            shown = productDAO.search(searchField.getText());
+            shown = new ArrayList<>(productDAO.search(searchField.getText()));
+            int categoryId = filterCategoryId();
+            if (categoryId != 0) {
+                shown.removeIf(p -> p.getCategoryId() != categoryId);
+            }
             productModel.setRowCount(0);
             for (Product p : shown) {
                 productModel.addRow(new Object[] {
@@ -274,6 +306,11 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
             @Override public void removeUpdate(DocumentEvent e) { load(); }
             @Override public void changedUpdate(DocumentEvent e) { load(); }
         });
+        categoryFilter.addActionListener(e -> {
+            if (!loadingFilter) {
+                load();
+            }
+        });
         addButton.addActionListener(e -> add());
         updateButton.addActionListener(e -> update());
         deleteButton.addActionListener(e -> delete());
@@ -311,6 +348,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
         listCard = new inventorysystem.SmoothEdges();
         listHeading = new javax.swing.JLabel();
         searchField = new javax.swing.JTextField();
+        categoryFilter = new javax.swing.JComboBox<>();
         productScroll = new javax.swing.JScrollPane();
         productTable = new javax.swing.JTable();
         statusLabel = new javax.swing.JLabel();
@@ -346,7 +384,10 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
         listCard.add(listHeading, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 12, 400, 24));
 
         searchField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 528, 32));
+        listCard.add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 46, 330, 32));
+        categoryFilter.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+
+        listCard.add(categoryFilter, new org.netbeans.lib.awtextra.AbsoluteConstraints(356, 46, 188, 32));
 
         productScroll.setForeground(new java.awt.Color(255, 255, 255));
 
@@ -450,6 +491,7 @@ public class ProductsPanel extends javax.swing.JPanel implements Refreshable {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton;
     private javax.swing.JComboBox<inventorysystem.model.Category> categoryCombo;
+    private javax.swing.JComboBox<inventorysystem.model.Category> categoryFilter;
     private javax.swing.JLabel categoryComboLabel;
     private javax.swing.JButton clearButton;
     private javax.swing.JTextField codeField;
