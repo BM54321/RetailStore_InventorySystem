@@ -115,13 +115,17 @@ public class SaleDAO extends BaseDAO {
     public List<Object[]> findSales(String keyword, Period period) throws SQLException {
         String sql = "SELECT v.sale_id, v.sale_date, COALESCE(c.name, 'Walk-in'), v.total_items, v.total_amount "
                 + "FROM v_sale_totals v LEFT JOIN customers c ON c.customer_id = v.customer_id "
-                + "WHERE (CAST(v.sale_id AS CHAR) LIKE ? OR COALESCE(c.name, 'Walk-in') LIKE ?) "
+                + "WHERE (CAST(v.sale_id AS CHAR) LIKE ? OR COALESCE(c.name, 'Walk-in') LIKE ? "
+                // the date can be typed as shown in the table (Dec 12, 2026) or as 2026-12-12
+                + "   OR DATE_FORMAT(v.sale_date, '%b %e, %Y %l:%i %p') LIKE ? "
+                + "   OR DATE_FORMAT(v.sale_date, '%Y-%m-%d %H:%i') LIKE ?) "
                 + "AND " + period.clause("v.sale_date") + " "
                 + "ORDER BY v.sale_date DESC, v.sale_id DESC";
         List<Object[]> rows = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, like(keyword));
-            ps.setString(2, like(keyword));
+            for (int i = 1; i <= 4; i++) {
+                ps.setString(i, like(keyword));
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Timestamp when = rs.getTimestamp(2);

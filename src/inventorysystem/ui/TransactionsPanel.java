@@ -64,6 +64,7 @@ public class TransactionsPanel extends javax.swing.JPanel implements Refreshable
             @Override public void changedUpdate(DocumentEvent e) { load(); }
         });
         periodCombo.addActionListener(e -> load());
+        searchField.setToolTipText("Search by sale number, customer name or date, e.g. 12, Carlo, Dec 12, 2026 or 2026-12-12");
     }
 
     private void load() {
