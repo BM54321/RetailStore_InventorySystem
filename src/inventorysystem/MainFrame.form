@@ -114,7 +114,7 @@
                   <Color blue="88" green="94" red="d" type="rgb"/>
                 </Property>
                 <Property name="horizontalAlignment" type="int" value="0"/>
-                <Property name="text" type="java.lang.String" value="RSIS"/>
+                <Property name="text" type="java.lang.String" value="RSMS"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="headingLabel">
@@ -126,7 +126,7 @@
                   <Color blue="4d" green="2b" red="17" type="rgb"/>
                 </Property>
                 <Property name="horizontalAlignment" type="int" value="0"/>
-                <Property name="text" type="java.lang.String" value="Welcome Back"/>
+                <Property name="text" type="java.lang.String" value="Welcome"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="subtitleLabel">
@@ -138,7 +138,7 @@
                   <Color blue="91" green="82" red="78" type="rgb"/>
                 </Property>
                 <Property name="horizontalAlignment" type="int" value="0"/>
-                <Property name="text" type="java.lang.String" value="Sign in to your inventory account"/>
+                <Property name="text" type="java.lang.String" value="Login to your store account"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="usernameLabel">
@@ -196,7 +196,7 @@
                   <Color blue="91" green="82" red="78" type="rgb"/>
                 </Property>
                 <Property name="horizontalAlignment" type="int" value="0"/>
-                <Property name="text" type="java.lang.String" value="Retail Store Inventory System"/>
+                <Property name="text" type="java.lang.String" value="Retail Store Management System"/>
               </Properties>
             </Component>
           </SubComponents>

@@ -46,7 +46,7 @@ public class DashboardFrame extends javax.swing.JFrame {
         initComponents();
         setIconImage(new javax.swing.ImageIcon(
         getClass().getResource("/inventorysystem/images/logo.png")).getImage());
-        setTitle("RMS | Retail Store Management System");
+        setTitle("RSMS | Retail Store Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         makeMaximizable();

@@ -21,9 +21,9 @@ public class MainFrame extends JFrame
         initComponents();
         setIconImage(new javax.swing.ImageIcon(
         getClass().getResource("/inventorysystem/images/logo.png")).getImage());
-        setTitle("RMS | Login");
-        brandLabel.setText("RMS");
-        subtitleLabel.setText("Sign in to your store account");
+        setTitle("RSMS | Login");
+        brandLabel.setText("RSMS");
+        subtitleLabel.setText("Login to your store account");
         footerLabel.setText("Retail Store Management System");
         setLocationRelativeTo(null);
     }
@@ -72,17 +72,17 @@ public class MainFrame extends JFrame
         brandLabel.setFont(new Font("Arial", Font.BOLD, 15));
         brandLabel.setForeground(TEAL);
         brandLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        brandLabel.setText("RSIS");
+        brandLabel.setText("RSMS");
 
         headingLabel.setFont(new Font("Arial", Font.BOLD, 26));
         headingLabel.setForeground(NAVY);
         headingLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        headingLabel.setText("Welcome Back");
+        headingLabel.setText("Welcome");
 
         subtitleLabel.setFont(new Font("Arial", Font.PLAIN, 13));
         subtitleLabel.setForeground(MUTED);
         subtitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        subtitleLabel.setText("Sign in to your inventory account");
+        subtitleLabel.setText("Login to your store account");
 
         usernameLabel.setFont(new Font("Arial", Font.BOLD, 12));
         usernameLabel.setForeground(TEXT);
@@ -120,7 +120,7 @@ public class MainFrame extends JFrame
         footerLabel.setFont(new Font("Arial", Font.PLAIN, 11));
         footerLabel.setForeground(MUTED);
         footerLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        footerLabel.setText("Retail Store Inventory System");
+        footerLabel.setText("Retail Store Management System");
 
         javax.swing.GroupLayout cardLayout = new javax.swing.GroupLayout(loginCard);
         loginCard.setLayout(cardLayout);
