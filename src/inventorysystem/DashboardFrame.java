@@ -41,8 +41,11 @@ public class DashboardFrame extends javax.swing.JFrame {
     private final Map<String, JButton> menu = new LinkedHashMap<>();
     private final Map<String, Component> screens = new LinkedHashMap<>();
 
-    public DashboardFrame() {
+    public DashboardFrame() 
+    {
         initComponents();
+        setIconImage(new javax.swing.ImageIcon(
+        getClass().getResource("/inventorysystem/images/logo.png")).getImage());
         setTitle("RMS | Retail Store Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);

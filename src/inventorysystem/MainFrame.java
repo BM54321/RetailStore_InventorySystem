@@ -9,7 +9,8 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 
-public class MainFrame extends JFrame {
+public class MainFrame extends JFrame
+{
     private static final Color NAVY = new Color(23, 43, 77);
     private static final Color TEAL = new Color(13, 148, 136);
     private static final Color TEXT = new Color(35, 45, 60);
@@ -18,6 +19,8 @@ public class MainFrame extends JFrame {
     public MainFrame()
     {
         initComponents();
+        setIconImage(new javax.swing.ImageIcon(
+        getClass().getResource("/inventorysystem/images/logo.png")).getImage());
         setTitle("RMS | Login");
         brandLabel.setText("RMS");
         subtitleLabel.setText("Sign in to your store account");
